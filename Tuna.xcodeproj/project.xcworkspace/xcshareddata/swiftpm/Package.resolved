@@ -1,0 +1,24 @@
+{
+  "originHash" : "5ef2d706b3f1de771de9aca5b5ffe0890118fa7a8338d807fe32f4bd1c71d4b2",
+  "pins" : [
+    {
+      "identity" : "observabledefaults",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/fatbobman/ObservableDefaults",
+      "state" : {
+        "revision" : "5e2cca5f824afe6d08ee00ba064ff6608e110850",
+        "version" : "1.8.10"
+      }
+    },
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax",
+      "state" : {
+        "revision" : "050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf",
+        "version" : "604.0.0"
+      }
+    }
+  ],
+  "version" : 3
+}
