@@ -1,24 +1,18 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @AppStorage("style") private var style = DisplayStyle.preferred
-    @AppStorage("theme") private var theme = Theme.midnight
-    @AppStorage("tuning") private var tuning = Tuning.standard
-    @AppStorage("a4") private var a4 = 440.0
-    @AppStorage("haptics") private var haptics = true
-    @AppStorage("tolerance") private var tolerance = 5
-    @AppStorage("naming") private var naming = NoteNaming.preferred
-    @AppStorage("showOctave") private var showOctave = true
-    @AppStorage("inputGain") private var inputGain = 1.0
-    @AppStorage(RatingPrompt.dueDateKey) private var ratingPromptDueDate: Double = 0
-    @Environment(\.dismiss) private var dismiss
+    @Environment(Settings.self) private var settings
+    @Environment(AppState.self) private var app
     @Environment(\.openURL) private var openURL
-    @State private var showDiagnostics = false
+
+    private var theme: Theme { settings.theme }
 
     var body: some View {
+        @Bindable var settings = settings
+        @Bindable var app = app
         NavigationStack {
             Form {
-                if RatingPrompt.isDue(ratingPromptDueDate) {
+                if RatingPrompt.isDue(settings.ratingPromptDueDate) {
                     Section {
                         RatingPromptCard()
                     }
@@ -26,25 +20,26 @@ struct SettingsView: View {
                     .listRowBackground(Color.clear)
                 }
                 Section("Look") {
-                    StylePicker(selection: $style, theme: theme)
+                    StylePicker(selection: $settings.style, theme: theme)
                         .padding(.vertical, 4)
-                    Picker("Theme", selection: $theme) {
-                        ForEach(Theme.allCases) { Text($0.title).tag($0) }
-                    }
+                }
+                Section("Theme") {
+                    ThemePicker(selection: $settings.theme)
+                        .padding(.vertical, 4)
                 }
                 Section("Notes") {
-                    Picker("Note names", selection: $naming) {
+                    Picker("Note names", selection: $settings.naming) {
                         ForEach(NoteNaming.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.navigationLink)
-                    Toggle("Show octave", isOn: $showOctave)
+                    Toggle("Show octave", isOn: $settings.showOctave)
                 }
                 Section("Tuning") {
-                    Picker("Tuning", selection: $tuning) {
+                    Picker("Tuning", selection: $settings.tuning) {
                         ForEach(Tuning.allCases) { tuning in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(tuning.title)
-                                Text(verbatim: tuning.strings.map { naming.name(ofMidi: $0) }.joined(separator: " "))
+                                Text(verbatim: tuning.strings.map { settings.naming.name(ofMidi: $0) }.joined(separator: " "))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -52,17 +47,17 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
-                    Stepper(value: $a4, in: 430...450, step: 1) {
-                        LabeledContent("Reference A4", value: "\(Int(a4)) Hz")
+                    Stepper(value: $settings.a4, in: 430...450, step: 1) {
+                        LabeledContent("Reference A4", value: "\(Int(settings.a4)) Hz")
                     }
-                    if a4 != 440 {
-                        Button("Reset to 440 Hz") { withAnimation { a4 = 440 } }
+                    if settings.a4 != 440 {
+                        Button("Reset to 440 Hz") { withAnimation { settings.a4 = 440 } }
                     }
                 }
                 Section {
-                    Toggle("Haptics", isOn: $haptics)
+                    Toggle("Haptics", isOn: $settings.haptics)
                     LabeledContent("In-tune range") {
-                        Picker("In-tune range", selection: $tolerance) {
+                        Picker("In-tune range", selection: $settings.tolerance) {
                             ForEach([3, 5, 10], id: \.self) { Text(verbatim: "±\($0)¢").tag($0) }
                         }
                         .pickerStyle(.segmented)
@@ -74,16 +69,16 @@ struct SettingsView: View {
                     Text("Light ticks as you get close, a firm thump when the string is in tune.")
                 }
                 Section {
-                    LabeledContent("Input gain", value: inputGain.formatted(.percent.precision(.fractionLength(0))))
-                    Slider(value: $inputGain, in: 0.1...1, step: 0.05) {
+                    LabeledContent("Input gain", value: settings.inputGain.formatted(.percent.precision(.fractionLength(0))))
+                    Slider(value: $settings.inputGain, in: 0.1...1, step: 0.05) {
                         Text("Input gain")
                     } minimumValueLabel: {
                         Image(systemName: "mic").foregroundStyle(.secondary)
                     } maximumValueLabel: {
                         Image(systemName: "mic.fill").foregroundStyle(.secondary)
                     }
-                    if inputGain != 1 {
-                        Button("Reset to 100 %") { withAnimation { inputGain = 1 } }
+                    if settings.inputGain != 1 {
+                        Button("Reset to 100 %") { withAnimation { settings.inputGain = 1 } }
                     }
                 } header: {
                     Text("Microphone")
@@ -98,7 +93,7 @@ struct SettingsView: View {
                         row("Feedback", systemImage: "envelope.fill", color: .green)
                     }
                     Button {
-                        RatingPrompt.rated(&ratingPromptDueDate)
+                        RatingPrompt.rated(&settings.ratingPromptDueDate)
                         openURL(Links.review)
                     } label: {
                         row("Leave a Review", systemImage: "heart.circle.fill", color: .pink)
@@ -110,22 +105,22 @@ struct SettingsView: View {
                     }
                     .contentShape(Rectangle())
                     // Hidden on purpose: diagnostics for bug reports, not a feature.
-                    .onLongPressGesture { showDiagnostics = true }
+                    .onLongPressGesture { app.screen = .diagnostics }
                 }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(isPresented: $showDiagnostics) { DiagnosticsView() }
+            .navigationDestination(isPresented: $app.showsDiagnostics) { DiagnosticsView() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done") { app.screen = .main }
                 }
             }
         }
         .tint(theme.accent)
         .preferredColorScheme(theme.scheme)
-        .sensoryFeedback(.selection, trigger: "\(style)\(theme)\(tuning)\(a4)\(tolerance)\(haptics)\(naming)\(showOctave)\(inputGain)") { _, _ in haptics }
-        .sensoryFeedback(.impact(weight: .medium), trigger: showDiagnostics) { _, new in new }
+        .sensoryFeedback(.selection, trigger: "\(settings.style)\(settings.theme)\(settings.tuning)\(settings.a4)\(settings.tolerance)\(settings.haptics)\(settings.naming)\(settings.showOctave)\(settings.inputGain)") { _, _ in settings.haptics }
+        .sensoryFeedback(.impact(weight: .medium), trigger: app.showsDiagnostics) { _, new in new }
     }
 
     private func row(_ title: LocalizedStringKey, systemImage: String, color: Color) -> some View {

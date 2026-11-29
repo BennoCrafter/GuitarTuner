@@ -1,9 +1,8 @@
 import SwiftUI
 
+/// The due date is `Settings.ratingPromptDueDate`.
 enum RatingPrompt {
     /// Seconds since 1970 from which the prompt shows; 0 = not set yet (first launch).
-    static let dueDateKey = "ratingPromptDueDate"
-
     static func isDue(_ dueDate: Double) -> Bool {
         dueDate > 0 && Date.now.timeIntervalSince1970 >= dueDate
     }
