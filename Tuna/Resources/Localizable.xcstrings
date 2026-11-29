@@ -757,6 +757,34 @@
         }
       }
     },
+    "I'd like this tuning: " : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich wünsche mir dieses Tuning: "
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'aimerais cet accordage : "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me gustaría esta afinación: "
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorrei questa accordatura: "
+          }
+        }
+      }
+    },
     "In tune" : {
       "localizations" : {
         "de" : {
@@ -1073,16 +1101,16 @@
             "value" : "Ein Tuning fehlt?"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il manque un accordage ?"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Falta una afinación?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque un accordage ?"
           }
         },
         "it" : {

@@ -53,6 +53,7 @@ struct SettingsView: View {
                     if settings.a4 != 440 {
                         Button("Reset to 440 Hz") { withAnimation { settings.a4 = 440 } }
                     }
+                    Link("Missing a tuning?", destination: Links.missingTuning)
                 }
                 Section {
                     Toggle("Haptics", isOn: $settings.haptics)
