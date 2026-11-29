@@ -35,23 +35,30 @@ struct SettingsView: View {
                     Toggle("Show octave", isOn: $settings.showOctave)
                 }
                 Section("Tuning") {
-                    Picker("Tuning", selection: $settings.tuning) {
-                        ForEach(Tuning.allCases) { tuning in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(tuning.title)
-                                Text(verbatim: tuning.strings.map { settings.naming.name(ofMidi: $0) }.joined(separator: " "))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                    NavigationLink {
+                        Form {
+                            Section {
+                                Picker("Tuning", selection: $settings.tuning) {
+                                    ForEach(Tuning.allCases) { tuning in
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(tuning.title)
+                                            Text(verbatim: tuning.strings.map { settings.naming.name(ofMidi: $0) }.joined(separator: " "))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        .tag(tuning)
+                                    }
+                                }
+                                .pickerStyle(.inline)
+                                .labelsHidden()
+                            } footer: {
+                                Link("Missing a tuning?", destination: Links.missingTuning)
                             }
-                            .tag(tuning)
                         }
-                        
-                        Divider()
-                        
-                        Link("Missing a tuning?", destination: Links.missingTuning)
-                            .tag("missing-tuning")
+                        .navigationTitle("Tuning")
+                    } label: {
+                        LabeledContent("Tuning", value: settings.tuning.title)
                     }
-                    .pickerStyle(.navigationLink)
                     Stepper(value: $settings.a4, in: 430...450, step: 1) {
                         LabeledContent("Reference A4", value: "\(Int(settings.a4)) Hz")
                     }
