@@ -1,4 +1,4 @@
-// Renders the app icon variants. Usage: swift Tools/render-icon.swift Tuner/Assets.xcassets/AppIcon.appiconset
+// Renders the app icon variants. Usage: swift Tools/render-icon.swift Tuna/Assets.xcassets/AppIcon.appiconset
 // Same glass recipe as HomeControl's icon, so the two sit together on a home screen.
 import CoreGraphics
 import Foundation
@@ -54,11 +54,12 @@ func drawArtwork(_ ctx: CGContext, _ variant: Variant) {
     let shadow: CGFloat = variant == .light ? 0.18 : 0.45
     let solid = variant == .dark ? rgb(0xFFF1E6) : rgb(0xFFFFFF)
 
-    // Back layer: the gauge's arc.
+    // Back layer: the gauge's arc, shaped as a tuna swimming along it (head left, tail fin right).
     let pivot = CGPoint(x: 512, y: 640), radius: CGFloat = 300
-    let arc = CGMutablePath()
-    arc.addArc(center: pivot, radius: radius, startAngle: .pi * 1.17, endAngle: .pi * 1.83, clockwise: false)
-    let ring = arc.copy(strokingWithWidth: 104, lineCap: .round, lineJoin: .round, miterLimit: 10)
+    let ring = fish(pivot: pivot, radius: radius, from: .pi * 1.15, to: .pi * 1.78, thickness: 66)
+    let eyeAngle = CGFloat.pi * 1.205
+    let eye = CGRect(x: pivot.x + (radius + 14) * cos(eyeAngle) - 15, y: pivot.y + (radius + 14) * sin(eyeAngle) - 15,
+                     width: 30, height: 30)
 
     // Front layer: a glass tick marking the in-tune centre.
     let centreTick = CGMutablePath()
@@ -89,6 +90,38 @@ func drawArtwork(_ ctx: CGContext, _ variant: Variant) {
     ctx.fillPath()
     ctx.fillEllipse(in: hub)
     ctx.restoreGState()
+    ctx.setFillColor(solid)
+    ctx.fillEllipse(in: eye)
+}
+
+/// A tuna bent along a circle: blunt head at `from`, thickest a third of the way, slim tail with a forked fin past `to`.
+func fish(pivot: CGPoint, radius: CGFloat, from: CGFloat, to: CGFloat, thickness: CGFloat) -> CGPath {
+    func point(_ angle: CGFloat, _ offset: CGFloat) -> CGPoint {
+        CGPoint(x: pivot.x + (radius + offset) * cos(angle), y: pivot.y + (radius + offset) * sin(angle))
+    }
+    // Half-width along the body: rounded nose, full belly, narrowing to the tail stalk.
+    func half(_ t: CGFloat) -> CGFloat { thickness * max(0.2, pow(sin(.pi * pow(t, 0.7)), 0.55)) }
+    let steps = 60
+    let angles = (0...steps).map { from + (to - from) * CGFloat($0) / CGFloat(steps) }
+    let path = CGMutablePath()
+    path.move(to: point(from, 0))
+    for (i, a) in angles.enumerated().dropFirst() { path.addLine(to: point(a, half(CGFloat(i) / CGFloat(steps)))) }
+
+    // Crescent tail fin: two lobes swept back from the stalk, in the stalk's local tangent/normal frame.
+    let end = point(to, 0)
+    let along = CGVector(dx: -sin(to), dy: cos(to)), out = CGVector(dx: cos(to), dy: sin(to))
+    func fin(_ a: CGFloat, _ o: CGFloat) -> CGPoint {
+        CGPoint(x: end.x + along.dx * a + out.dx * o, y: end.y + along.dy * a + out.dy * o)
+    }
+    let stalk = thickness * 0.2, length = thickness * 1.6, spread = thickness * 1.25
+    path.addQuadCurve(to: fin(length, spread), control: fin(length * 0.15, spread * 0.85))
+    path.addQuadCurve(to: fin(length * 0.5, 0), control: fin(length * 0.7, spread * 0.2))
+    path.addQuadCurve(to: fin(length, -spread), control: fin(length * 0.7, -spread * 0.2))
+    path.addQuadCurve(to: point(to, -stalk), control: fin(length * 0.15, -spread * 0.85))
+
+    for (i, a) in angles.enumerated().reversed().dropFirst() { path.addLine(to: point(a, -half(CGFloat(i) / CGFloat(steps)))) }
+    path.closeSubpath()
+    return path
 }
 
 func render(size: Int, mac: Bool = false, variant: Variant, to url: URL) {

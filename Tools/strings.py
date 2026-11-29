@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # Swift sources whose literals feed each catalog.
 CATALOGS = {
-    ROOT / "Tuner/Resources/Localizable.xcstrings": ["Tuner"],
-    ROOT / "Tuner/Resources/InfoPlist.xcstrings": [],
+    ROOT / "Tuna/Resources/Localizable.xcstrings": ["Tuna"],
+    ROOT / "Tuna/Resources/InfoPlist.xcstrings": [],
 }
 LANGS = ["de", "fr", "es", "it"]
 

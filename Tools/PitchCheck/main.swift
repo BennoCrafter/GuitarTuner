@@ -1,4 +1,4 @@
-// Self-check for Pitch.swift. Usage: swiftc Tuner/Audio/Pitch.swift Tools/PitchCheck/main.swift -o /tmp/pc && /tmp/pc
+// Self-check for Pitch.swift. Usage: swiftc Tuna/Audio/Pitch.swift Tools/PitchCheck/main.swift -o /tmp/pc && /tmp/pc
 import Foundation
 
 let rate = 48000.0
