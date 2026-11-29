@@ -2,11 +2,11 @@ import SwiftUI
 
 /// Sits at the top of Settings while the prompt is due.
 struct RatingPromptCard: View {
-    @AppStorage(RatingPrompt.dueDateKey) private var dueDate: Double = 0
+    @Environment(Settings.self) private var settings
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        if RatingPrompt.isDue(dueDate) {
+        if RatingPrompt.isDue(settings.ratingPromptDueDate) {
             HStack(spacing: 12) {
                 Image(systemName: "star.fill")
                     .foregroundStyle(.yellow)
@@ -20,13 +20,13 @@ struct RatingPromptCard: View {
                 }
                 Spacer(minLength: 0)
                 Button("Rate") {
-                    RatingPrompt.rated(&dueDate)
+                    RatingPrompt.rated(&settings.ratingPromptDueDate)
                     openURL(Links.review)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
                 Button {
-                    withAnimation { RatingPrompt.dismissed(&dueDate) }
+                    withAnimation { RatingPrompt.dismissed(&settings.ratingPromptDueDate) }
                 } label: {
                     Image(systemName: "xmark")
                         .font(.caption.weight(.semibold))

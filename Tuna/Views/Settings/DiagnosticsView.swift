@@ -3,15 +3,14 @@ import SwiftUI
 
 /// Hidden behind a long-press on the version row. Developer-facing, so strings aren't translated.
 struct DiagnosticsView: View {
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(RatingPrompt.dueDateKey) private var ratingPromptDueDate: Double = 0
-    @AppStorage("onboarded") private var onboarded = false
+    @Environment(Settings.self) private var settings
+    @Environment(AppState.self) private var app
 
     private var ratingPromptDueText: String {
-        switch ratingPromptDueDate {
+        switch settings.ratingPromptDueDate {
         case 0: "not scheduled"
         case .greatestFiniteMagnitude: "never (rated)"
-        default: Date(timeIntervalSince1970: ratingPromptDueDate).formatted(date: .abbreviated, time: .shortened)
+        default: Date(timeIntervalSince1970: settings.ratingPromptDueDate).formatted(date: .abbreviated, time: .shortened)
         }
     }
 
@@ -42,13 +41,14 @@ struct DiagnosticsView: View {
             Section {
                 DiagnosticRow("Rating prompt due", ratingPromptDueText, icon: "star")
                 Button {
-                    ratingPromptDueDate = 1
+                    settings.ratingPromptDueDate = 1
+                    app.screen = .main
                 } label: {
                     Label { Text(verbatim: "Show rating prompt now") } icon: { Image(systemName: "star.bubble") }
                 }
                 Button {
-                    onboarded = false
-                    dismiss()
+                    settings.onboarded = false
+                    app.screen = .onboarding(page: 0)
                 } label: {
                     Label { Text(verbatim: "Show onboarding again") } icon: { Image(systemName: "arrow.counterclockwise") }
                 }
